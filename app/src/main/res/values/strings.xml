@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI SPACE</string>
+    <string name="brand_ai">AI </string>
+    <string name="brand_space">SPACE</string>
+    <string name="brand_version">V4</string>
+    <string name="notification_listener_label">AI SPACE Spatial Notifications</string>
+    <string name="status_camera_off">Spatial standby</string>
+    <string name="help_button">\? Guide</string>
+    <string name="welcome_title">AI SPACE</string>
+    <string name="welcome_subtitle">SPATIAL COMPUTING WORKSTATION</string>
+    <string name="welcome_description">Anchor persistent virtual screens in real rooms using 6DoF ARCore, Spatial Memory™, intelligent two-hand gestures, universal app launching, and Gemini AI voice control.</string>
+    <string name="welcome_privacy">Camera and microphone are activated only when you choose. AR tracking, hand landmarks, and Spatial Memory™ room signatures stay locally on your device unless you explicitly ask the AI assistant.</string>
+    <string name="start_ar">Start Spatial AR</string>
+    <string name="try_demo">Spatial Sandbox</string>
+    <string name="cd_minimize">Minimize window</string>
+    <string name="cd_close">Close window</string>
+    <string name="cd_pin">Pin window</string>
+    <string name="cd_delete_task">Delete task</string>
+    <string name="cd_menu">Window options</string>
+</resources>

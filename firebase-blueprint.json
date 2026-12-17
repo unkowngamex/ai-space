@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated spatial workstation profile and quick notes",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "noteText": { "type": "string", "description": "Cloud-synced Quick Notes text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "noteText", "createdAt", "updatedAt"]
+    },
+    "CloudRoom": {
+      "title": "CloudRoom",
+      "description": "Spatial Memory™ registered room profile and localization signature",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "boundaryRadiusMeters": { "type": "number" },
+        "magneticBaselineUt": { "type": "number" },
+        "horizPlanes": { "type": "integer" },
+        "vertPlanes": { "type": "integer" },
+        "meanAreaSqM": { "type": "number" },
+        "descriptorFlat": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "userId", "name", "boundaryRadiusMeters", "magneticBaselineUt", "horizPlanes", "vertPlanes", "meanAreaSqM", "descriptorFlat", "createdAt", "updatedAt"]
+    },
+    "CloudWorkspace": {
+      "title": "CloudWorkspace",
+      "description": "Virtual workspace preset and AR environment theme per room",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "name": { "type": "string" },
+        "preset": { "type": "string", "enum": ["STUDY", "CODING", "ENTERTAINMENT", "PERSONAL", "CUSTOM"] },
+        "theme": { "type": "string", "enum": ["MINIMAL_STUDIO", "FUTURISTIC_LAB", "DARK_WORKSPACE", "SPACE_ENV"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "userId", "roomId", "name", "preset", "theme", "createdAt", "updatedAt"]
+    },
+    "CloudSpatialWindow": {
+      "title": "CloudSpatialWindow",
+      "description": "Room-bound spatial floating window pose and state",
+      "type": "object",
+      "properties": {
+        "windowId": { "type": "string" },
+        "userId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "kind": { "type": "string" },
+        "spatialX": { "type": "number" },
+        "spatialY": { "type": "number" },
+        "spatialZ": { "type": "number" },
+        "rotYawDeg": { "type": "number" },
+        "rotPitchDeg": { "type": "number" },
+        "rotRollDeg": { "type": "number" },
+        "xDp": { "type": "number" },
+        "yDp": { "type": "number" },
+        "scale": { "type": "number" },
+        "zIndex": { "type": "number" },
+        "hasSpatialPlacement": { "type": "boolean" },
+        "minimized": { "type": "boolean" },
+        "maximized": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "anchorSurfaceType": { "type": "string", "enum": ["AIR", "WALL", "DESK", "DEPTH"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "windowId", "userId", "roomId", "workspaceId", "kind",
+        "spatialX", "spatialY", "spatialZ", "rotYawDeg", "rotPitchDeg", "rotRollDeg",
+        "xDp", "yDp", "scale", "zIndex",
+        "hasSpatialPlacement", "minimized", "maximized", "pinned", "hidden",
+        "anchorSurfaceType", "createdAt", "updatedAt"
+      ]
+    },
+    "CloudCalendarEvent": {
+      "title": "CloudCalendarEvent",
+      "description": "Scheduled calendar item bound to user account",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "title": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "roomId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateIso", "title", "timeLabel", "roomId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user workstation profile and synced quick notes"
+    },
+    "/users/{userId}/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/CloudRoom" },
+      "description": "Spatial Memory™ registered rooms for this user"
+    },
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/CloudWorkspace" },
+      "description": "Workspaces and AR themes per room"
+    },
+    "/users/{userId}/windows/{windowId}": {
+      "schema": { "$ref": "#/entities/CloudSpatialWindow" },
+      "description": "Persistent spatial windows anchored to registered rooms"
+    },
+    "/users/{userId}/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CloudCalendarEvent" },
+      "description": "User calendar events synced across devices"
+    }
+  }
+}

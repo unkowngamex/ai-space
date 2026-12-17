@@ -1,0 +1,6 @@
+{
+  "name": "AI SPACE",
+  "description": "Spatial AR workstation with 6DoF tracking, Spatial Memory, two-hand MediaPipe gestures, universal app launcher, cloud sync, and Gemini AI voice control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

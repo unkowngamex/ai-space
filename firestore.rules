@@ -1,0 +1,211 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.noteText is string && data.noteText.size() <= 10000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRoom(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidId(data.roomId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.boundaryRadiusMeters is number && data.boundaryRadiusMeters >= 0.5 && data.boundaryRadiusMeters <= 30.0 &&
+        data.magneticBaselineUt is number && data.magneticBaselineUt >= 0.0 && data.magneticBaselineUt <= 250.0 &&
+        data.horizPlanes is int && data.horizPlanes >= 0 && data.horizPlanes <= 200 &&
+        data.vertPlanes is int && data.vertPlanes >= 0 && data.vertPlanes <= 200 &&
+        data.meanAreaSqM is number && data.meanAreaSqM >= 0.0 && data.meanAreaSqM <= 500.0 &&
+        data.descriptorFlat is list && data.descriptorFlat.size() <= 640 &&
+        (data.descriptorFlat.size() == 0 || data.descriptorFlat[0] is number) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkspace(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidId(data.workspaceId) &&
+        isValidId(data.roomId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.preset in ['STUDY', 'CODING', 'ENTERTAINMENT', 'PERSONAL', 'CUSTOM'] &&
+        data.theme in ['MINIMAL_STUDIO', 'FUTURISTIC_LAB', 'DARK_WORKSPACE', 'SPACE_ENV'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWindow(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidId(data.windowId) &&
+        isValidId(data.roomId) &&
+        isValidId(data.workspaceId) &&
+        data.kind is string && data.kind.size() >= 1 && data.kind.size() <= 40 &&
+        data.spatialX is number &&
+        data.spatialY is number &&
+        data.spatialZ is number &&
+        data.rotYawDeg is number &&
+        data.rotPitchDeg is number &&
+        data.rotRollDeg is number &&
+        data.xDp is number &&
+        data.yDp is number &&
+        data.scale is number && data.scale >= 0.4 && data.scale <= 2.5 &&
+        data.zIndex is number &&
+        data.hasSpatialPlacement is bool &&
+        data.minimized is bool &&
+        data.maximized is bool &&
+        data.pinned is bool &&
+        data.hidden is bool &&
+        data.anchorSurfaceType in ['AIR', 'WALL', 'DESK', 'DEPTH'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCalendarEvent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.dateIso is string && data.dateIso.size() >= 1 && data.dateIso.size() <= 20 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 20 &&
+        isValidId(data.roomId) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'noteText', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'noteText', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'noteText', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /rooms/{roomId} {
+        allow get: if isOwner(userId) && isValidId(roomId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(roomId) &&
+          incoming().roomId == roomId &&
+          incoming().keys().hasAll(['roomId', 'userId', 'name', 'boundaryRadiusMeters', 'magneticBaselineUt', 'horizPlanes', 'vertPlanes', 'meanAreaSqM', 'descriptorFlat', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['roomId', 'userId', 'name', 'boundaryRadiusMeters', 'magneticBaselineUt', 'horizPlanes', 'vertPlanes', 'meanAreaSqM', 'descriptorFlat', 'createdAt', 'updatedAt']) &&
+          isValidRoom(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(roomId) &&
+          incoming().userId == existing().userId &&
+          incoming().roomId == existing().roomId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidRoom(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'boundaryRadiusMeters', 'magneticBaselineUt', 'horizPlanes', 'vertPlanes', 'meanAreaSqM', 'descriptorFlat', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(roomId);
+      }
+
+      match /workspaces/{workspaceId} {
+        allow get: if isOwner(userId) && isValidId(workspaceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(workspaceId) &&
+          incoming().workspaceId == workspaceId &&
+          incoming().keys().hasAll(['workspaceId', 'userId', 'roomId', 'name', 'preset', 'theme', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['workspaceId', 'userId', 'roomId', 'name', 'preset', 'theme', 'createdAt', 'updatedAt']) &&
+          isValidWorkspace(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(workspaceId) &&
+          incoming().userId == existing().userId &&
+          incoming().workspaceId == existing().workspaceId &&
+          incoming().roomId == existing().roomId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidWorkspace(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'preset', 'theme', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(workspaceId);
+      }
+
+      match /windows/{windowId} {
+        allow get: if isOwner(userId) && isValidId(windowId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(windowId) &&
+          incoming().windowId == windowId &&
+          incoming().keys().hasAll(['windowId', 'userId', 'roomId', 'workspaceId', 'kind', 'spatialX', 'spatialY', 'spatialZ', 'rotYawDeg', 'rotPitchDeg', 'rotRollDeg', 'xDp', 'yDp', 'scale', 'zIndex', 'hasSpatialPlacement', 'minimized', 'maximized', 'pinned', 'hidden', 'anchorSurfaceType', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['windowId', 'userId', 'roomId', 'workspaceId', 'kind', 'spatialX', 'spatialY', 'spatialZ', 'rotYawDeg', 'rotPitchDeg', 'rotRollDeg', 'xDp', 'yDp', 'scale', 'zIndex', 'hasSpatialPlacement', 'minimized', 'maximized', 'pinned', 'hidden', 'anchorSurfaceType', 'createdAt', 'updatedAt']) &&
+          isValidWindow(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(windowId) &&
+          incoming().userId == existing().userId &&
+          incoming().windowId == existing().windowId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidWindow(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['roomId', 'workspaceId', 'kind', 'spatialX', 'spatialY', 'spatialZ', 'rotYawDeg', 'rotPitchDeg', 'rotRollDeg', 'xDp', 'yDp', 'scale', 'zIndex', 'hasSpatialPlacement', 'minimized', 'maximized', 'pinned', 'hidden', 'anchorSurfaceType', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(windowId);
+      }
+
+      match /calendarEvents/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(eventId) &&
+          incoming().keys().hasAll(['userId', 'dateIso', 'title', 'timeLabel', 'roomId', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'dateIso', 'title', 'timeLabel', 'roomId', 'createdAt', 'updatedAt']) &&
+          isValidCalendarEvent(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(eventId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          isValidCalendarEvent(incoming(), userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['dateIso', 'title', 'timeLabel', 'roomId', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+    }
+  }
+}

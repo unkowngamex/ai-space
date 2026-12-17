@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.iml
+*-debug.log
+firestore-debug.log
+firebase-debug.log
+.build-outputs/
+debug.keystore
