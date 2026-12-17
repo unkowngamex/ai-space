@@ -57,6 +57,26 @@ jobs:
             "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" >/dev/null 2>&1 || true
           fi
 
+      - name: Ensure google-services.json
+        working-directory: ${{ env.ROOT }}
+        env:
+          GS_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          GS_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -f app/google-services.json ]; then
+            echo "Using repository app/google-services.json"
+          elif [ -n "$GS_JSON" ]; then
+            printf '%s' "$GS_JSON" > app/google-services.json
+            echo "Restored app/google-services.json from GOOGLE_SERVICES_JSON secret."
+          elif [ -n "$GS_JSON_B64" ]; then
+            printf '%s' "$GS_JSON_B64" | base64 -d > app/google-services.json
+            echo "Restored app/google-services.json from GOOGLE_SERVICES_JSON_BASE64 secret."
+          else
+            echo "WARNING: app/google-services.json missing; generating CI placeholder for local-only APK build."
+            python3 -c 'import json; json.dump({"project_info":{"project_number":"000000000000","project_id":"ci-placeholder-project"},"client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000000000","android_client_info":{"package_name":"com.aistudio.aispace.kxmzpq"}},"oauth_client":[{"client_id":"000000000000-placeholder.apps.googleusercontent.com","client_type":3}],"api_key":[{"current_key":"CI_PLACEHOLDER_API_KEY"}],"services":{"appinvite_service":{"other_platform_oauth_client":[{"client_id":"000000000000-placeholder.apps.googleusercontent.com","client_type":3}]}}}],"configuration_version":"1"}, open("app/google-services.json","w"), indent=2)'
+            { echo '### Firebase config notice'; echo 'Built with a placeholder `google-services.json` (local-only mode works; add `GOOGLE_SERVICES_JSON` in GitHub Repository Secrets for Google Sign-In, Firestore, and Gemini AI).'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Build debug APK
         working-directory: ${{ env.ROOT }}
         shell: bash {0}
