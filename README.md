@@ -23,5 +23,5 @@ AI SPACE V4 is a native Kotlin & Jetpack Compose spatial computing workstation d
 
 ### Verification Scope & Honest Limitations
 - Compiled debug/release APKs, Robolectric + JUnit suites, and `@firebase/rules-unit-testing` security rules tests run in the build environment.
-- Real-world 6DoF ARCore tracking, physical multi-room relocalization across rooms, MediaPipe live hand landmarks, and interactive Google Sign-In UI flows require physical hardware validation on the Samsung Galaxy F34 5G.
+- Real-world 6DoF ARCore tracking, physical multi-room relocalization across rooms, MediaPipe live hand landmarks, and interactive Google Sign-In UI flows require physical hardware validation on the Samsung.
 - Third-party native Android applications cannot be embedded inside third-party AR surfaces due to Android sandboxing; they are launched natively via intents.
