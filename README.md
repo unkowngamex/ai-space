@@ -1,6 +1,6 @@
 # AI SPACE V4 — Spatial AR Workstation & Spatial Memory™
 
-AI SPACE V4 is a native Kotlin & Jetpack Compose spatial computing workstation designed for **Samsung Galaxy F34 5G** (Exynos 1280, 6GB / 8GB RAM, 120Hz display) with a 60 FPS AR target.
+AI SPACE V4 is a native Kotlin & Jetpack Compose spatial computing workstation designed for *Samsung* (6GB / 8GB RAM,min 120Hz display) with a 60 FPS AR target.
 
 > **Reviewed copy:** see `REVIEW_NOTES.md` for build fixes, local-only mode and open issues.
 
